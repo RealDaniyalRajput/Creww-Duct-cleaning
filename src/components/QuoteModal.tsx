@@ -12,6 +12,7 @@ interface QuoteModalProps {
   initialService?: ServiceType;
   initialPropertyType?: PropertyType;
   promoApplied?: boolean;
+  isChristmasActive?: boolean;
 }
 
 export const QuoteModal: React.FC<QuoteModalProps> = ({
@@ -20,6 +21,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
   initialService = 'Air Duct Cleaning',
   initialPropertyType = 'Residential',
   promoApplied = false,
+  isChristmasActive = false,
 }) => {
   const [formData, setFormData] = useState<QuoteFormData>({
     fullName: '',
@@ -164,6 +166,23 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
         <p className="text-sm text-slate-600 dark:text-slate-300 mb-5 leading-relaxed">
           Tell us a few details about your property and the service you need.
         </p>
+
+        {promoApplied && (
+          <div
+            className={`mb-4 px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center gap-2 ${
+              isChristmasActive
+                ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+                : 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+            }`}
+          >
+            <Sparkles className={`w-4 h-4 flex-shrink-0 ${isChristmasActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-blue-600 dark:text-blue-400'}`} />
+            <span>
+              {isChristmasActive
+                ? 'CHRISTMAS SPECIAL: 40% OFF Offer Applied'
+                : '45% OFF Eligible Service Offer Applied'}
+            </span>
+          </div>
+        )}
 
         {inquiryId ? (
           /* Polished Success State */

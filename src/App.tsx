@@ -1,4 +1,4 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useCallback, lazy, Suspense } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -17,6 +17,10 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { BackToTop } from './components/BackToTop';
 import { useFooterDetection } from './hooks/useFooterDetection';
+import { useChristmasCampaign } from './utils/christmasCampaign';
+import { ChristmasLoader } from './components/christmas/ChristmasLoader';
+import { SnowfallCanvas } from './components/christmas/SnowfallCanvas';
+import { ChristmasPromoBanner } from './components/christmas/ChristmasPromoBanner';
 import { ServiceType, PropertyType } from './types';
 
 const PromoModal = lazy(() => import('./components/PromoModal').then((m) => ({ default: m.PromoModal })));
@@ -28,6 +32,9 @@ const TermsModal = lazy(() => import('./components/TermsModal').then((m) => ({ d
 const AskCrewwChatbot = lazy(() => import('./components/AskCrewwChatbot').then((m) => ({ default: m.AskCrewwChatbot })));
 
 export default function App() {
+  const { isActive: isChristmasActive, countdown: christmasCountdown } = useChristmasCampaign();
+  const [showChristmasLoader, setShowChristmasLoader] = useState<boolean>(() => isChristmasActive);
+
   const [selectedService, setSelectedService] = useState<ServiceType>('Air Duct Cleaning');
   const [selectedPropertyType, setSelectedPropertyType] = useState<PropertyType>('Residential');
   const [promoApplied, setPromoApplied] = useState(false);
@@ -83,10 +90,31 @@ export default function App() {
     openQuoteModal(undefined, undefined, true);
   };
 
+  // Automatic safety: reset promo state if seasonal campaign expires while tab is open
+  React.useEffect(() => {
+    if (!isChristmasActive) {
+      if (showChristmasLoader) setShowChristmasLoader(false);
+      if (promoApplied) setPromoApplied(false);
+      if (quoteModalPromo) setQuoteModalPromo(false);
+    }
+  }, [isChristmasActive, showChristmasLoader, promoApplied, quoteModalPromo]);
+
+  const handleChristmasLoaderComplete = useCallback(() => {
+    setShowChristmasLoader(false);
+  }, []);
+
   return (
     <ThemeProvider>
       <div id="top" className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-blue-600 selection:text-white transition-colors duration-200">
         
+        {/* Temporary Christmas Loading Animation & Snowfall (Strictly Dec 13–26, 2026 America/New_York) */}
+        {isChristmasActive && showChristmasLoader && (
+          <ChristmasLoader onComplete={handleChristmasLoaderComplete} />
+        )}
+        {isChristmasActive && !showChristmasLoader && (
+          <SnowfallCanvas mode="ambient" className="fixed inset-0 z-30" />
+        )}
+
         {/* Header (Non-sticky as strictly required; buttons open modals) */}
         <Header
           onNavigateToQuote={() => openQuoteModal()}
@@ -95,6 +123,14 @@ export default function App() {
 
         {/* Main Content Area */}
         <main>
+          {/* Temporary Christmas Promotional Offer & Live Countdown */}
+          {isChristmasActive && (
+            <ChristmasPromoBanner
+              countdown={christmasCountdown}
+              onClaimOffer={handleClaimPromo}
+            />
+          )}
+
           {/* Hero Section (Buttons open Quote and Booking modals) */}
           <Hero
             onQuoteClick={() => openQuoteModal()}
@@ -143,6 +179,7 @@ export default function App() {
             selectedService={selectedService}
             selectedPropertyType={selectedPropertyType}
             promoApplied={promoApplied}
+            isChristmasActive={isChristmasActive}
           />
 
           {/* Frequently Asked Questions Section */}
@@ -179,8 +216,8 @@ export default function App() {
             isNearFooter={isNearFooter}
           />
 
-          {/* 45% OFF Promotional Modal */}
-          <PromoModal onClaimPromo={handleClaimPromo} />
+          {/* Legacy Promotional Modal (Automatically suppressed during Christmas campaign) */}
+          {!isChristmasActive && <PromoModal onClaimPromo={handleClaimPromo} />}
 
           {/* Service Details Modal Popup (Clean progressive disclosure) */}
           {isServiceDetailsOpen && (
@@ -200,6 +237,7 @@ export default function App() {
               initialService={quoteModalService}
               initialPropertyType={quoteModalPropType}
               promoApplied={quoteModalPromo}
+              isChristmasActive={isChristmasActive}
             />
           )}
 

@@ -1,6 +1,7 @@
 import emailjs from '@emailjs/browser';
 import { QuoteFormData, BookingFormData } from '../types';
 import { EMAILJS_CONFIG } from '../config/emailjs';
+import { isChristmasCampaignActive } from '../utils/christmasCampaign';
 
 export interface ApiResponse<T = any> {
   success: boolean;
@@ -121,6 +122,15 @@ export async function submitQuote(data: QuoteFormData): Promise<ApiResponse> {
     const timestamp = getSubmissionTimestamp();
     const hasEmail = Boolean(data.email && data.email.trim());
 
+    const promoNote = data.promoApplied
+      ? isChristmasCampaignActive()
+        ? '[Offer Claimed: CHRISTMAS SPECIAL 40% OFF]'
+        : '[Offer Claimed: 45% OFF]'
+      : '';
+    const detailsText = [promoNote, data.additionalDetails?.trim()]
+      .filter(Boolean)
+      .join(' | ');
+
     // Map exact required template variables
     const templateParams = {
       request_type: 'Free Quote',
@@ -133,7 +143,7 @@ export async function submitQuote(data: QuoteFormData): Promise<ApiResponse> {
       zip_code: data.zipCode,
       preferred_date: data.preferredDate || 'Not specified',
       preferred_time: data.preferredTime || 'Not specified',
-      message: data.additionalDetails || 'None provided',
+      message: detailsText || 'None provided',
       submission_date: timestamp,
       to_email: EMAILJS_CONFIG.BUSINESS_EMAIL,
       from_name: EMAILJS_CONFIG.BUSINESS_NAME,

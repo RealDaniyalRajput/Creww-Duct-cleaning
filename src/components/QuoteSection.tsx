@@ -9,12 +9,14 @@ interface QuoteSectionProps {
   selectedService?: ServiceType;
   selectedPropertyType?: PropertyType;
   promoApplied?: boolean;
+  isChristmasActive?: boolean;
 }
 
 export const QuoteSection: React.FC<QuoteSectionProps> = ({
   selectedService = 'Air Duct Cleaning',
   selectedPropertyType = 'Residential',
   promoApplied = false,
+  isChristmasActive = false,
 }) => {
   const [formData, setFormData] = useState<QuoteFormData>({
     fullName: '',
@@ -49,9 +51,7 @@ export const QuoteSection: React.FC<QuoteSectionProps> = ({
   }, [selectedPropertyType]);
 
   React.useEffect(() => {
-    if (promoApplied) {
-      setFormData((prev) => ({ ...prev, promoApplied: true }));
-    }
+    setFormData((prev) => ({ ...prev, promoApplied: Boolean(promoApplied) }));
   }, [promoApplied]);
 
   const validate = (): boolean => {
@@ -122,9 +122,15 @@ export const QuoteSection: React.FC<QuoteSectionProps> = ({
         {/* Section Header */}
         <div className="text-center mb-10 sm:mb-12">
           {formData.promoApplied && (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/60 border border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-300 text-xs font-bold uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <span>45% OFF OFFER Applied</span>
+            <div
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider mb-3 ${
+                isChristmasActive
+                  ? 'bg-emerald-100 dark:bg-emerald-950/70 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200'
+                  : 'bg-blue-100 dark:bg-blue-900/60 border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-300'
+              }`}
+            >
+              <Sparkles className={`w-3.5 h-3.5 ${isChristmasActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-blue-600 dark:text-blue-400'}`} />
+              <span>{isChristmasActive ? '40% OFF Christmas Offer Applied' : '45% OFF OFFER Applied'}</span>
             </div>
           )}
           <span className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 block">
@@ -157,7 +163,11 @@ export const QuoteSection: React.FC<QuoteSectionProps> = ({
               <p><strong>Property:</strong> {formData.propertyType} — {formData.fullAddress}, {formData.zipCode}</p>
               <p><strong>Contact Phone:</strong> {formData.phone}</p>
               {formData.email && <p><strong>Email:</strong> {formData.email}</p>}
-              {formData.promoApplied && <p className="text-blue-600 dark:text-blue-400 font-semibold">Promotion: 45% OFF Eligible Service Applied</p>}
+              {formData.promoApplied && (
+                <p className="text-blue-600 dark:text-blue-400 font-semibold">
+                  Promotion: {isChristmasActive ? '40% OFF Christmas Special Applied' : '45% OFF Eligible Service Applied'}
+                </p>
+              )}
             </div>
             <button
               onClick={() => {
